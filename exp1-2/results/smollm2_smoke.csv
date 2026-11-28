@@ -1,0 +1,2 @@
+model_id,attention_type,layers,query_heads,kv_heads,head_dim,batch_size,seq_len,repeat,dtype,attention_backend,status,stage,formula_bytes,cache_tensor_bytes,cache_storage_bytes,baseline_allocated_bytes,retained_allocated_bytes,retained_delta_bytes,peak_allocated_bytes,peak_delta_bytes,formula_error_bytes,error_type,error_message
+HuggingFaceTB/SmolLM2-1.7B-Instruct,MHA,24,32,32,64,1,512,0,float16,sdpa,ok,complete,100663296,100663296,100663296,3431277056,3531940352,100663296,3565629952,134352896,0,,

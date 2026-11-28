@@ -1,0 +1,19 @@
+{
+  "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "revision": "31b70e2e869a7173562077fd711b654946d38674",
+  "dimensions": {
+    "layers": 24,
+    "query_heads": 32,
+    "kv_heads": 32,
+    "head_dim": 64
+  },
+  "max_position_embeddings": 8192,
+  "weight_bytes": 3422752768,
+  "dtype": "float16",
+  "attention_backend": "sdpa",
+  "forward_path": "AutoModel backbone; no vocabulary logits",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.1",
+  "gpu": "Tesla T4"
+}

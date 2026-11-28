@@ -1,0 +1,12 @@
+Qwen/Qwen2.5-1.5B-Instruct {'layers': 28, 'query_heads': 12, 'kv_heads': 2, 'head_dim': 128}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795908095.635826    5092 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795908099.139921    5092 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+B=1, T=2048, repeat=0, status=ok, formula=58720256, payload=58720256, retained_delta=58720256
+B=2, T=2048, repeat=0, status=ok, formula=117440512, payload=117440512, retained_delta=117440512
+B=4, T=2048, repeat=0, status=ok, formula=234881024, payload=234881024, retained_delta=234881024
+B=8, T=2048, repeat=0, status=ok, formula=469762048, payload=469762048, retained_delta=469762048
+B=16, T=2048, repeat=0, status=ok, formula=939524096, payload=939524096, retained_delta=939524096
+B=32, T=2048, repeat=0, status=ok, formula=1879048192, payload=1879048192, retained_delta=1879048192

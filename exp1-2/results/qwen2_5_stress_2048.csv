@@ -1,0 +1,7 @@
+model_id,attention_type,layers,query_heads,kv_heads,head_dim,batch_size,seq_len,repeat,dtype,attention_backend,status,stage,formula_bytes,cache_tensor_bytes,cache_storage_bytes,baseline_allocated_bytes,retained_allocated_bytes,retained_delta_bytes,peak_allocated_bytes,peak_delta_bytes,formula_error_bytes,error_type,error_message
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,1,2048,0,float16,sdpa,ok,complete,58720256,58720256,58720256,3096882688,3155602944,58720256,3295079936,198197248,0,,
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,2,2048,0,float16,sdpa,ok,complete,117440512,117440512,117440512,3096899072,3214339584,117440512,3485937152,389038080,0,,
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,4,2048,0,float16,sdpa,ok,complete,234881024,234881024,234881024,3096931840,3331812864,234881024,3873943040,777011200,0,,
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,8,2048,0,float16,sdpa,ok,complete,469762048,469762048,469762048,3096997376,3566759424,469762048,4649954816,1552957440,0,,
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,16,2048,0,float16,sdpa,ok,complete,939524096,939524096,939524096,3097128448,4036652544,939524096,6201978368,3104849920,0,,
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,32,2048,0,float16,sdpa,ok,complete,1879048192,1879048192,1879048192,3097390592,4976438784,1879048192,9306025472,6208634880,0,,

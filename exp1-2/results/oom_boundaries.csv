@@ -1,0 +1,5 @@
+model_id,seq_len,largest_successful_batch,first_oom_batch,tested_batch_cap,note
+HuggingFaceTB/SmolLM2-1.7B-Instruct,2048,16,32.0,32,Observed prefill OOM bracket
+HuggingFaceTB/SmolLM2-1.7B-Instruct,8192,4,8.0,32,Observed prefill OOM bracket
+Qwen/Qwen2.5-1.5B-Instruct,2048,32,,32,No OOM observed within tested range
+Qwen/Qwen2.5-1.5B-Instruct,8192,8,16.0,32,Observed prefill OOM bracket

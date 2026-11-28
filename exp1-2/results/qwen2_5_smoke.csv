@@ -1,0 +1,2 @@
+model_id,attention_type,layers,query_heads,kv_heads,head_dim,batch_size,seq_len,repeat,dtype,attention_backend,status,stage,formula_bytes,cache_tensor_bytes,cache_storage_bytes,baseline_allocated_bytes,retained_allocated_bytes,retained_delta_bytes,peak_allocated_bytes,peak_delta_bytes,formula_error_bytes,error_type,error_message
+Qwen/Qwen2.5-1.5B-Instruct,GQA,28,12,2,128,1,512,0,float16,sdpa,ok,complete,14680064,14680064,14680064,3096870400,3111550464,14680064,3146681856,49811456,0,,

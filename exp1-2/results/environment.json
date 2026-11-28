@@ -1,0 +1,17 @@
+{
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.1",
+  "cuda": "13.0",
+  "gpu": "Tesla T4",
+  "total_memory_bytes": 15637086208,
+  "models": {
+    "smollm2": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "qwen2_5": "Qwen/Qwen2.5-1.5B-Instruct"
+  },
+  "weight_dtype": "float16",
+  "cache_dtype": "float16",
+  "attention_backend": "sdpa",
+  "forward_path": "AutoModel backbone; no vocabulary logits",
+  "seed": 42
+}

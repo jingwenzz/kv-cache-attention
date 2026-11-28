@@ -1,0 +1,21 @@
+HuggingFaceTB/SmolLM2-1.7B-Instruct {'layers': 24, 'query_heads': 32, 'kv_heads': 32, 'head_dim': 64}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795907840.510987    3992 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795907844.858422    3992 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+B=1, T=512, repeat=0, status=ok, formula=100663296, payload=100663296, retained_delta=100663296
+B=1, T=512, repeat=1, status=ok, formula=100663296, payload=100663296, retained_delta=100663296
+B=1, T=512, repeat=2, status=ok, formula=100663296, payload=100663296, retained_delta=100663296
+B=1, T=1024, repeat=0, status=ok, formula=201326592, payload=201326592, retained_delta=201326592
+B=1, T=1024, repeat=1, status=ok, formula=201326592, payload=201326592, retained_delta=201326592
+B=1, T=1024, repeat=2, status=ok, formula=201326592, payload=201326592, retained_delta=201326592
+B=1, T=2048, repeat=0, status=ok, formula=402653184, payload=402653184, retained_delta=402653184
+B=1, T=2048, repeat=1, status=ok, formula=402653184, payload=402653184, retained_delta=402653184
+B=1, T=2048, repeat=2, status=ok, formula=402653184, payload=402653184, retained_delta=402653184
+B=1, T=4096, repeat=0, status=ok, formula=805306368, payload=805306368, retained_delta=805306368
+B=1, T=4096, repeat=1, status=ok, formula=805306368, payload=805306368, retained_delta=805306368
+B=1, T=4096, repeat=2, status=ok, formula=805306368, payload=805306368, retained_delta=805306368
+B=1, T=8192, repeat=0, status=ok, formula=1610612736, payload=1610612736, retained_delta=1610612736
+B=1, T=8192, repeat=1, status=ok, formula=1610612736, payload=1610612736, retained_delta=1610612736
+B=1, T=8192, repeat=2, status=ok, formula=1610612736, payload=1610612736, retained_delta=1610612736

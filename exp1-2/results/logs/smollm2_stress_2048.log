@@ -1,0 +1,14 @@
+HuggingFaceTB/SmolLM2-1.7B-Instruct {'layers': 24, 'query_heads': 32, 'kv_heads': 32, 'head_dim': 64}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795907970.164460    4553 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795907973.421666    4553 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+B=1, T=2048, repeat=0, status=ok, formula=402653184, payload=402653184, retained_delta=402653184
+B=2, T=2048, repeat=0, status=ok, formula=805306368, payload=805306368, retained_delta=805306368
+B=4, T=2048, repeat=0, status=ok, formula=1610612736, payload=1610612736, retained_delta=1610612736
+B=8, T=2048, repeat=0, status=ok, formula=3221225472, payload=3221225472, retained_delta=3221225472
+B=16, T=2048, repeat=0, status=ok, formula=6442450944, payload=6442450944, retained_delta=6442450944
+[W1128 23:20:13.121501059 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1073741824 bytes (free: 708640768, total: 15637086208).
+[W1128 23:20:20.804396456 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1073741824 bytes (free: 844955648, total: 15637086208).
+B=32, T=2048, repeat=0, status=oom, formula=12884901888, payload=None, retained_delta=None

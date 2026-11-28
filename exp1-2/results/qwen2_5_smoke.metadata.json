@@ -1,0 +1,19 @@
+{
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dimensions": {
+    "layers": 28,
+    "query_heads": 12,
+    "kv_heads": 2,
+    "head_dim": 128
+  },
+  "max_position_embeddings": 32768,
+  "weight_bytes": 3087428608,
+  "dtype": "float16",
+  "attention_backend": "sdpa",
+  "forward_path": "AutoModel backbone; no vocabulary logits",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.1",
+  "gpu": "Tesla T4"
+}
