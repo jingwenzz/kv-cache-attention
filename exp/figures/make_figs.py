@@ -122,3 +122,29 @@ h, l = axes[1].get_legend_handles_labels()
 fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=13)
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(f"{OUT}/fig_slide_multikey.png", dpi=220, bbox_inches="tight"); plt.close(fig)
+
+# ---------- slide 1: Qwen2.5-0.5B, single and multikey, two panels ----------
+plt.rcParams.update({"font.size": 14})
+fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), sharey=True)   # wide, for a slide
+model, mlabel, modes = MODELS[0]
+for ax, (task, tlabel) in zip(axes, TASKS):
+    ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    ends = {}
+    for mode in modes:
+        a = acc_by(load(task, model, mode), lambda r: r["length"])
+        xs = list(a); ys = [a[x][0] for x in xs]; n = a[xs[0]][1]
+        ax.plot(range(len(xs)), ys, color=COL[mode], lw=2.5, marker=MARK[mode], ms=9, mec="white", mew=1.5,
+                label=NAME[mode], zorder=4 if mode == "fp16" else 3)
+        ends[mode] = ys[-1]
+    for mode, y in ends.items():
+        if all(abs(y - y2) >= 6 for m2, y2 in ends.items() if m2 != mode):
+            ax.annotate(f"{y:.0f}", (len(xs) - 1, y), xytext=(9, 0), textcoords="offset points", va="center", fontsize=13, color=TXT)
+    ax.set_xticks(range(len(xs))); ax.set_xticklabels([f"{x // 1024}K" for x in xs])
+    ax.set_xlim(-0.3, len(xs) - 0.35); ax.set_ylim(0, 108)
+    ax.set_title(f"Qwen2.5-0.5B, {tlabel}\n(n = {n} per point, Tesla T4)", fontsize=14, loc="left", color=TXT)
+    ax.set_xlabel("context length (tokens)")
+axes[0].set_ylabel("accuracy (%)")
+h, l = axes[0].get_legend_handles_labels()
+fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=13)
+fig.tight_layout(rect=(0, 0, 1, 0.93))
+fig.savefig(f"{OUT}/fig_slide_qwen2.5-0.5b_tasks.png", dpi=220, bbox_inches="tight"); plt.close(fig)
