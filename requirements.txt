@@ -1,0 +1,11 @@
+# Local environment for exp/step4_fp8_analysis/kv_diag.py (tested on macOS, Python 3.12).
+# The accuracy notebooks in exp/step3-4_* ran on Google Colab (T4) and install their own packages
+# in their first cell.
+torch==2.15.0
+transformers==5.24.1
+accelerate==1.16.0
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+tqdm==4.70.1
+wonderwords==3.0.1

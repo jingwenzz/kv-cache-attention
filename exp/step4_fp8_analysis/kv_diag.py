@@ -5,15 +5,23 @@
 4b: K/V numeric diagnostics: per-layer max |K|, |V|, share clamped by e4m3 (> 448) or in the
     subnormal range, measured FP8 relative error, K outlier-channel ratio.
 
-The code is taken from the ruler_niah_*.ipynb notebooks; only device handling and config changed.
+Lives in exp/step4_fp8_analysis/. The code is taken from the v2 accuracy notebooks
+(exp/step3-4_needle_v2_ruler/ruler_niah_*.ipynb): same prompt builder, seeds, quantizers and cache,
+so 4a scores the same prompts as the accuracy runs. Only device handling and config changed.
+Outputs go to exp/step4_fp8_analysis/results/:
+  ruler_<task>_<model>_<mode>_tf.jsonl   4a, one line per prompt (resumable)
+  kv_stats_<model>.csv                    4b, one row per layer
 FP8 is simulated (fake quantization at cache write); on MPS and CPU the float8 cast is emulated
 in float32, which the notebooks check matches the native cast bit for bit.
 
-Examples
-  python kv_diag.py --model Qwen/Qwen2.5-0.5B-Instruct --part 4b
-  python kv_diag.py --model Qwen/Qwen2.5-0.5B-Instruct --part 4a --lengths 2048 4096 8192 --variants 5
-  python kv_diag.py --model Qwen/Qwen3-4B --part 4a --tasks multikey single --lengths 4096 16384 --variants 5
-  python kv_diag.py --model Qwen/Qwen2.5-0.5B-Instruct --part analyze     # tables from existing files only
+Examples (from the repo root)
+  python exp/step4_fp8_analysis/kv_diag.py --model Qwen/Qwen2.5-0.5B-Instruct            # 4b, then 4a
+  python exp/step4_fp8_analysis/kv_diag.py --model Qwen/Qwen2.5-0.5B-Instruct --part 4b  # 4b only (minutes)
+  python exp/step4_fp8_analysis/kv_diag.py --model Qwen/Qwen3-4B --part 4a
+  python exp/step4_fp8_analysis/kv_diag.py --model Qwen/Qwen2.5-0.5B-Instruct --part analyze   # tables only
+Defaults follow the v2 notebooks: Qwen2.5-0.5B 2K-32K with 10 variants per cell, Qwen3-4B 4K and 16K
+with 5. On Apple MPS the default lengths stop at 8K (PyTorch attention on MPS may build the full
+attention matrix, which does not fit at 16K-32K); pass --lengths to override.
 Requires: pip install torch transformers accelerate pandas scipy tqdm wonderwords  (and git)
 """
 import argparse, json, os, random, re, time, math, subprocess, glob
@@ -25,9 +33,9 @@ p.add_argument("--model", default="Qwen/Qwen2.5-0.5B-Instruct")
 p.add_argument("--part", choices=["4a", "4b", "all", "analyze"], default="all")
 p.add_argument("--tasks", nargs="+", default=["single", "multikey"])
 p.add_argument("--modes", nargs="+", default=["fp16", "fp8_e4m3", "fp8_e5m2"])
-p.add_argument("--lengths", nargs="+", type=int, default=[2048, 4096, 8192, 16384, 32768])
+p.add_argument("--lengths", nargs="+", type=int, default=None, help="default: by model (see above)")
 p.add_argument("--depths", nargs="+", type=int, default=[0, 25, 50, 75, 100])
-p.add_argument("--variants", type=int, default=10, help="needles per (length, depth) cell, from variant 0")
+p.add_argument("--variants", type=int, default=None, help="needles per (length, depth) cell, from variant 0; default: by model")
 p.add_argument("--stat-length", type=int, default=4096, help="4b prompt length")
 p.add_argument("--stat-prompts", type=int, default=5, help="4b number of prompts")
 p.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
@@ -61,6 +69,14 @@ MODES = args.modes
 N_DISTRACTORS = 3
 TASK = TASKS[0]
 CFG = dict(model_id=MODEL, depths=args.depths, seed=0, tag="fp16", max_new_tokens=1)
+BIG = "Qwen3-4B" in MODEL
+if args.lengths is None:
+    args.lengths = [4096, 16384] if BIG else [2048, 4096, 8192, 16384, 32768]
+    if DEVICE == "mps":
+        args.lengths = [L for L in args.lengths if L <= 8192]
+        print("MPS: default lengths capped at 8K; pass --lengths to run longer ones")
+if args.variants is None:
+    args.variants = 5 if BIG else 10
 TF = dict(lengths=args.lengths, depths=args.depths, n_variants=args.variants)
 PREFILL_EXACT = True
 print(f"{SHORT} on {DEVICE} ({DTYPE}) | part {args.part} | tasks {TASKS} | lengths {TF['lengths']} | variants {TF['n_variants']} | out {RESULTS_DIR}")
@@ -358,17 +374,6 @@ def tf_grid(mode):
             f.write(json.dumps(rec) + "\n"); f.flush()
     return pd.read_json(path, lines=True, dtype=False)
 
-if args.part in ("4a", "all"):
-    TASK = TASKS[0]
-    r = score_trial(min(TF["lengths"]), 50, 0, "fp16")
-    print("check | forward cache kwarg:", _FWD_KW, "| digits", r["value"], "| margin", r["margin"], "| ret_margin", r.get("ret_margin"))
-    for TASK in TASKS:
-        for mode in MODES:
-            d = tf_grid(mode)
-            ok = d[d.status == "ok"]
-            print(f"{TASK} {mode}: {len(ok)} scored, median lp_sum {ok.lp_sum.median():.3f}, median min margin {ok.min_margin.median():.2f}")
-    analyze_4a()
-
 # ---------------- 4b: K/V numeric diagnostics ----------------
 E4M3, E5M2 = FP8_FMT["fp8_e4m3"], FP8_FMT["fp8_e5m2"]
 
@@ -413,3 +418,15 @@ if args.part in ("4b", "all"):
     print("\nall layers:", {k: round(v, 6) for k, v in summary.items()})
     per_layer.to_csv(f"{RESULTS_DIR}/kv_stats_{SHORT}.csv")
     print("saved", f"{RESULTS_DIR}/kv_stats_{SHORT}.csv")
+
+# ---------------- 4a: run ----------------
+if args.part in ("4a", "all"):
+    TASK = TASKS[0]
+    r = score_trial(min(TF["lengths"]), 50, 0, "fp16")
+    print("check | forward cache kwarg:", _FWD_KW, "| digits", r["value"], "| margin", r["margin"], "| ret_margin", r.get("ret_margin"))
+    for TASK in TASKS:
+        for mode in MODES:
+            d = tf_grid(mode)
+            ok = d[d.status == "ok"]
+            print(f"{TASK} {mode}: {len(ok)} scored, median lp_sum {ok.lp_sum.median():.3f}, median min margin {ok.min_margin.median():.2f}")
+    analyze_4a()

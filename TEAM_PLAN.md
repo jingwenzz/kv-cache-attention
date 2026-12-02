@@ -124,20 +124,21 @@ Models (T4, FP16 weights; configs checked on Hugging Face, cache sizes computed 
 |---|---|---|---|---|
 | MHA | Qwen1.5-0.5B | 24 layers, 16 / 16 heads, head_dim 64 | 96 KiB | 3 GiB |
 | GQA | Qwen2.5-0.5B | 24 layers, 14 / 2 heads, head_dim 64 | 12 KiB | 0.375 GiB |
-| Needle model | Qwen3-4B | 36 layers, 32 / 8 heads, head_dim 128 | 144 KiB | 4.5 GiB |
+| Needle model (steps 3-4) | Qwen2.5-0.5B-Instruct | 24 layers, 14 / 2 heads, head_dim 64 | 12 KiB | 0.375 GiB |
+| Needle model (steps 3-4) | Qwen3-4B | 36 layers, 32 / 8 heads, head_dim 128 | 144 KiB | 4.5 GiB |
 | Optional second family | Llama-3.2-3B (gated on Hugging Face) | 28 layers, 24 / 8 heads, head_dim 128 | 112 KiB | 3.5 GiB |
 
 Why a same-family pair: the two 0.5B models share depth, head_dim, tokenizer and context length, so the cache difference comes almost entirely from kv_heads (16 vs 2). We compare cache size and memory stress only, not quality. The report should say this is a deliberate control, and that the formula itself does not depend on the family.
 
-Steps. The Owner column is empty on purpose: write your name to claim a row. "Role" refers to the rough Split above. Steps 1 and 2 do not depend on steps 3 to 5 (they only share the model choice), so the two groups can run in parallel.
+Steps. Rows 3 and 4 were updated on 11/30 to match what was run. The Owner column is empty on purpose: write your name to claim a row. "Role" refers to the rough Split above. Steps 1 and 2 do not depend on steps 3 to 5 (they only share the model choice), so the two groups can run in parallel.
 
 | Step | Task | Output | Role | Depends on | Owner |
 |---|---|---|---|---|---|
 | 1 | `cache_size.py` on the MHA and GQA models: prefill at increasing lengths, compare the allocated-memory increase (cache alive) with the formula; run one warm-up forward first. Stress test: raise length and batch until OOM | Formula vs measured table, OOM points | Exp 1 and 2 | Model pair agreed | |
 | 2 | `plot_curves.py`: Fig. 1 cache GB vs length, measured points on formula lines, both models, mark where cache exceeds weights. Fig. 2 FP16 vs FP8 size (formula). Optional dashed line: the GQA model with MHA heads, labeled hypothetical | Two figures | Exp 1 and 2 | Step 1 (measured points) | |
-| 3 | `needle.py`, FP16 baseline on Qwen3-4B: lengths 2K to 16K, 5 depths, 5 to 10 needle and haystack variants per cell; keep logits for the last position only. Do not continue until the short-context baseline is close to 100% | FP16 heatmap, trial counts | Exp 3 and slides | Needle model agreed | |
-| 4 | `fp8_cache.py`: simulated FP8 e4m3 (T4 has no FP8 hardware: store as float8_e4m3fn, dequantize to FP16), same needle set; report the paired difference per cell. If nothing degrades, add a lower-precision variant | FP8 heatmap | Exp 3 and slides | Step 3 | |
+| 3 | Needle FP16 baseline, aligned with RULER NIAH (Hsieh et al., COLM 2024): Paul Graham essay haystack, RULER needle format, template, answer prefix and scoring; two tasks, `single` (one needle) and `multikey` (the queried needle plus 3 distractor needles). Qwen2.5-0.5B-Instruct at 2K to 32K with 20 variants per cell, Qwen3-4B at 2K to 16K with 10; 5 depths. A first version with a WikiText haystack (v1) is kept as a development record and not used in the report | FP16 accuracy per task, length and depth. Qwen3-4B is saturated (200/200 on both tasks); Qwen2.5-0.5B has headroom on multikey (440/500). Code and results: `exp/step3-4_needle_v2_ruler/` | Exp 3 and slides | Needle models | Ceci (done) |
+| 4 | Simulated FP8 cache, e4m3 and e5m2 (T4 has no FP8 hardware: K and V are rounded to the format when written to the cache and kept in FP16; prefill attention is exact), same prompts as step 3, paired McNemar test against FP16. 4a: teacher-forced log-prob and margin of the right answer, a continuous measure that also works where accuracy is 100%. 4b: per-layer K/V range, clamping and underflow. 4c: INT4 cache on Qwen3-4B as the lower-precision variant (checks that the test can see a loss) | Accuracy and heatmaps per cache mode; 4a margins, 4b per-layer stats, 4c INT4 accuracy. Code and results: `exp/step3-4_needle_v2_ruler/`, `exp/step4_fp8_analysis/` | Exp 3 and slides | Step 3 | Ceci (done; 4a for Qwen3-4B pending) |
 | 5 | Eviction baseline: attention sink plus recent window (about 2K), same needle set. Expected: abrupt failure once the needle falls outside the window | Eviction heatmap | Exp 3 and slides | Step 3 | |
 | 6 (stretch) | One 32K point on Qwen3-4B (may not fit on a T4); same needle test on Llama-3.2-3B as a cross-family check | Extra point or a limitation line | Either | Step 4 | |
 
-Limits to state in the report: needle lengths stop at 16K because of T4 memory; FP8 is simulated on the T4 (K and V are stored as float8 but attention runs in FP16), so we report accuracy and stored cache size, not FP8 speed. Check early that float8 storage and casting work on the T4.
+Limits to state in the report: needle lengths stop at 16K for Qwen3-4B (T4 memory) and at 32K for Qwen2.5-0.5B (its native context); FP8 and INT4 are simulated on the T4 (K and V are rounded to the format when written to the cache but stored and used in FP16), so we report accuracy and the formula's cache size, not measured FP8 memory or speed.
