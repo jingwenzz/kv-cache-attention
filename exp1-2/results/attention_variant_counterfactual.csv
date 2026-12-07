@@ -1,0 +1,5 @@
+variant,bytes_per_token,KiB_per_token,GiB_at_8192,GiB_at_32768,reduction_vs_mha
+"SmolLM2-1.7B, MHA (measured)",196608,192.0,1.5,,
+"Qwen2.5-1.5B as MHA (12 KV heads, formula)",172032,168.0,1.3125,5.25,1.0
+"Qwen2.5-1.5B, GQA (2 KV heads, measured)",28672,28.0,0.21875,0.875,6.0
+"Qwen2.5-1.5B as MQA (1 KV head, formula)",14336,14.0,0.109375,0.4375,12.0
