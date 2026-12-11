@@ -103,3 +103,41 @@ rows.insert(0, dict(variant="SmolLM2-1.7B, MHA (measured)", bytes_per_token=smol
 table = pd.DataFrame(rows)
 print(table.to_string(index=False))
 table.to_csv(RESULTS / "attention_variant_counterfactual.csv", index=False)
+
+# ======================= report figure (ACL two-column paper, one column) =======================
+# Same style as exp/figures/make_figs.py: Times-like serif at 8 pt, thin black axes with ticks
+# inside, light dashed grid, fonts embedded in the PDF. ACL column width: 7.7 cm = 3.03 in.
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Times", "Liberation Serif", "Nimbus Roman", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
+    "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+    "xtick.major.size": 2.5, "ytick.major.size": 2.5, "xtick.direction": "in", "ytick.direction": "in",
+    "axes.spines.top": True, "axes.spines.right": True,
+    "lines.linewidth": 1.1, "lines.markersize": 3.5, "legend.frameon": False,
+    "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.dpi": 300,
+})
+fig, ax = plt.subplots(figsize=(3.03, 1.95))
+ax.grid(color="0.85", lw=0.4, ls="--"); ax.set_axisbelow(True)
+x = np.linspace(0, 8192, 200)
+CURVES = [  # label, bytes/token, color, line style, measured points (DataFrame) or None
+    ("SmolLM2, MHA (32 KV heads)", smol_bpt, "0.45", "-", smol),
+    ("Qwen2.5 shape, 12 KV heads", variants[0][1], "#257de0", "--", None),
+    ("Qwen2.5, GQA (2 KV heads)", variants[1][1], "#f47230", "-", gqa),
+    ("Qwen2.5 shape, 1 KV head", variants[2][1], "#00b894", "--", None),
+]
+for label, bpt, color, ls, pts in CURVES:
+    ax.plot(x / 1024, x * bpt / GIB, color=color, ls=ls, label=label)
+    if pts is not None:
+        ax.plot(pts.seq_len / 1024, pts.cache_tensor_bytes / GIB, ls="none", marker="o", color=color,
+                mec="white", mew=0.4)
+ax.set_xlim(0, 8.4); ax.set_ylim(0, 1.6)
+ax.set_xticks([0, 2, 4, 6, 8]); ax.set_xticklabels(["0", "2K", "4K", "6K", "8K"])
+ax.set_xlabel("Sequence length (tokens)"); ax.set_ylabel("KV cache (GiB)")
+ax.legend(loc="upper left", handlelength=1.8)
+fig.tight_layout()
+fig.savefig(FIGURES / "fig_report_gqa.pdf", bbox_inches="tight", pad_inches=0.02)
+fig.savefig(FIGURES / "fig_report_gqa.png", bbox_inches="tight", pad_inches=0.02)
+plt.close(fig)
+print("saved", FIGURES / "fig_report_gqa.pdf")
